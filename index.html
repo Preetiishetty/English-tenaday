@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ten a Day — English, ten at a time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141B33; --paper:#F6F5EF; --card:#FFFFFF;
+    --words:#2EC4B6; --preps:#FF6B57; --idioms:#FFC53F;
+    --line:#E3E1D8; --muted:#5B6478; --rule:#F0B7B0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Space Grotesk',sans-serif;background:var(--paper);color:var(--ink);padding-bottom:90px}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px}
+  @media(min-width:760px){
+    .wrap{max-width:960px}
+    .sheet-body{display:grid;grid-template-columns:1fr 1fr;column-gap:0}
+    .sheet-body .item:nth-child(odd){border-right:1px solid var(--line)}
+    .sheet-body .item:nth-last-child(2){border-bottom:none}
+  }
+
+  header{padding:26px 0 6px}
+  h1{font-family:'Archivo',sans-serif;font-weight:900;font-size:26px;letter-spacing:-.01em}
+  h1 span{color:var(--c,var(--words))}
+  .sub{font-size:13px;color:var(--muted);margin-top:2px}
+
+  /* TRACK TABS */
+  .tracks{display:flex;gap:8px;margin:16px 0 4px}
+  .tracks button{
+    flex:1;font-family:'Archivo',sans-serif;font-weight:900;font-size:13px;
+    padding:11px 4px;border-radius:11px;border:2.5px solid var(--ink);
+    background:var(--card);color:var(--ink);cursor:pointer;
+  }
+  .tracks button.on{background:var(--tc);border-color:var(--ink)}
+  .track-progress{font-size:11.5px;color:var(--muted);text-align:center;margin-top:8px}
+
+  /* PAGE STRIP */
+  .pages{display:flex;gap:6px;overflow-x:auto;padding:12px 2px;scrollbar-width:none}
+  .pages::-webkit-scrollbar{display:none}
+  .pg{
+    flex-shrink:0;width:40px;height:40px;border-radius:10px;
+    border:2px solid var(--ink);background:var(--card);
+    font-family:'Archivo',sans-serif;font-weight:900;font-size:13px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;position:relative;
+  }
+  .pg.on{background:var(--tc)}
+  .pg.done::after{
+    content:"✓";position:absolute;top:-7px;right:-7px;
+    background:var(--ink);color:#fff;border-radius:50%;
+    width:17px;height:17px;font-size:10px;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* THE NOTEBOOK PAGE — 10 lines */
+  .sheet{
+    background:var(--card);border:2px solid var(--ink);border-radius:14px;
+    overflow:hidden;box-shadow:4px 4px 0 var(--tc);
+  }
+  .sheet-head{
+    padding:12px 16px;border-bottom:2px solid var(--ink);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .sheet-head b{font-family:'Archivo',sans-serif;font-weight:900;font-size:14px}
+  .sheet-head small{font-size:11.5px;color:var(--muted)}
+  .item{
+    display:flex;gap:12px;padding:13px 14px 13px 16px;
+    border-bottom:1px solid var(--line);position:relative;
+  }
+  .item:last-of-type{border-bottom:none}
+  .item::before{content:"";position:absolute;left:44px;top:0;bottom:0;width:1px;background:var(--rule);opacity:.55}
+  .item .no{
+    font-family:'Archivo',sans-serif;font-weight:900;font-size:12px;color:var(--muted);
+    width:20px;flex-shrink:0;padding-top:3px;
+  }
+  .item .body{flex:1;padding-left:12px}
+  .term{font-weight:700;font-size:16px}
+  .pron{font-size:12px;color:var(--muted);margin-left:6px}
+  .mean{font-size:13px;color:#3A4158;margin-top:1px}
+  .ex{font-size:13px;font-style:italic;color:#2A3050;margin-top:3px}
+  .ex::before{content:"“"} .ex::after{content:"”"}
+  .src{font-size:11px;color:#8A6FD1;margin-top:3px;font-weight:500}
+  .hear{
+    flex-shrink:0;align-self:center;width:38px;height:38px;border-radius:50%;
+    border:2px solid var(--ink);background:var(--tc);font-size:15px;cursor:pointer;
+  }
+  .hear:active{transform:scale(.9)}
+
+  /* BOTTOM BAR */
+  .learnbar{
+    position:fixed;bottom:0;left:0;right:0;background:var(--card);
+    border-top:2px solid var(--ink);padding:12px 14px;
+  }
+  .learnbar .inner{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
+  .learnbar button{
+    flex:1;font-family:'Archivo',sans-serif;font-weight:900;font-size:15px;
+    padding:14px;border-radius:12px;border:2.5px solid var(--ink);
+    background:var(--tc);color:var(--ink);cursor:pointer;
+  }
+  .learnbar button.donebtn{background:var(--ink);color:#fff}
+  .tts-note{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ten <span id="h-accent">a</span> Day</h1>
+    <p class="sub">Real English, ten at a time. No signup. No streaks. Free.</p>
+  </header>
+
+  <div class="tracks" id="tracks"></div>
+  <div class="track-progress" id="track-progress"></div>
+  <div class="pages" id="pages"></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="learnbar">
+  <div class="inner"><button id="learnbtn" onclick="toggleLearnt()">✓ I've learnt this page</button></div>
+  <div class="tts-note" id="tts-note"></div>
+</div>
+
+<script>
+/* [term, pronunciation, meaning, example] */
+const DATA = {
+trending:[
+["heir","AIR","the person next in line (silent h!)","The king named his heir.","House of the Dragon"],
+["allegiance","uh-LEE-jens","loyalty to a leader or group","The lords swore allegiance to the queen.","House of the Dragon"],
+["treachery","TRECH-er-ee","betrayal of trust","The plan failed because of treachery.","House of the Dragon"],
+["succession","suk-SESH-un","the order of who takes power next","The succession caused a family war.","House of the Dragon"],
+["uprising","UP-ry-zing","a rebellion against authority","The workers led an uprising.","Silo"],
+["ration","RASH-un","a limited allowed amount","Water was rationed during the crisis.","Silo"],
+["breach","BREECH","breaking through a barrier or rule","A breach in security.","Silo"],
+["verdict","VUR-dikt","the final decision of a court","The jury reached a verdict.","Elle"],
+["motive","MOH-tiv","the reason behind a crime","What was her motive?","Seven Dials"],
+["interrogation","in-tair-uh-GAY-shun","formal police questioning","The interrogation lasted hours.","KARTAVYA"],
+["intuition","in-too-ISH-un","knowing without evidence","Her intuition said something was wrong.","Enola Holmes 3"],
+["pursuit","per-SOOT","the act of chasing","The pursuit led across three cities.","Enola Holmes 3"],
+["reconciliation","rek-un-sil-ee-AY-shun","becoming friends again after conflict","A quiet reconciliation between old friends.","Heartstopper Forever"],
+["devotion","dih-VOH-shun","deep love and loyalty","His devotion never wavered.","Heartstopper Forever"],
+["homestead","HOHM-sted","a family's farm home","They built a homestead on new land.","Little House on the Prairie"],
+["frontier","frun-TEER","the edge of settled land; a new area","Life on the frontier was hard.","Little House on the Prairie"],
+["getaway","GET-uh-way","a short holiday escape","A weekend getaway with friends.","The Five Star Weekend"],
+["grudge","GRUJ","lasting anger toward someone","He still holds a grudge from that day.","Beef"],
+["rivalry","RY-vul-ree","ongoing competition","Their rivalry lasted for years.","Beef"],
+["endurance","en-DYOOR-ens","the power to keep going","The race tested their endurance.","The Long Walk"],
+["loyal to","LOY-ul too","faithful toward","He stayed loyal to his queen.","House of the Dragon"],
+["in command of","in kuh-MAND ov","controlling, leading","She is in command of the army.","House of the Dragon"],
+["at war with","at WOR with","fighting against","The two houses are at war with each other.","House of the Dragon"],
+["under siege","UN-der SEEJ","surrounded and attacked","The city has been under siege for weeks.","House of the Dragon"],
+["sworn to","SWORN too","bound by a promise to","Sworn to secrecy about the mission.","Silo"],
+["in custody","in KUS-tuh-dee","held by police","The suspect is in custody.","KARTAVYA"],
+["on trial","on TRY-ul","being judged in court","He is on trial for fraud.","Elle"],
+["guilty of","GIL-tee ov","having committed (a crime)","Found guilty of theft.","Seven Dials"],
+["on a mission","on uh MISH-un","doing an important task","He's on a mission to save Earth.","Project Hail Mary"],
+["in orbit","in OR-bit","circling a planet","The ship stayed in orbit for months.","Project Hail Mary"],
+["in disguise","in dis-GYZ","hiding your identity","She travelled in disguise.","Enola Holmes 3"],
+["in pursuit of","in per-SOOT ov","chasing after","In pursuit of the truth.","Enola Holmes 3"],
+["devoted to","dih-VOH-tid too","giving all your love or time to","Devoted to each other since school.","Heartstopper Forever"],
+["engaged to","en-GAYJD too","promised in marriage to","He's engaged to his college sweetheart.","Heartstopper Forever"],
+["settle into","SET-ul IN-too","become comfortable in","The family settled into their new life.","Little House on the Prairie"],
+["check into","CHEK IN-too","register at (a hotel)","They checked into a beach resort.","The Five Star Weekend"],
+["a grudge against","uh GRUJ uh-GENST","lasting anger toward","She holds a grudge against her neighbor.","Beef"],
+["compete with","kum-PEET with","try to beat","Small shops compete with online giants.","Beef"],
+["trapped in","TRAPT in","unable to escape from","Trapped in a strange universe.","Stuart Fails to Save the Universe"],
+["give up on","giv UP on","stop believing in","Never give up on your teammates.","The Long Walk"],
+["against all odds","","despite it being very unlikely","Against all odds, he survived alone in space.","Project Hail Mary"],
+["last resort","","the final option when all else fails","Waking him up was the last resort.","Project Hail Mary"],
+["red herring","","a false clue that misleads","The letter was just a red herring.","Seven Dials"],
+["par for the course","","normal, expected (from golf)","Delays are par for the course here.","The Hawk"],
+["hole in one","","perfect shot; instant success","His pitch was a hole in one with investors.","The Hawk"],
+["make a case","","argue with reasons","She made a strong case for the new policy.","Elle"],
+["high stakes","","big risk, big reward","A high-stakes negotiation.","Industry"],
+["keep someone in the dark","","hide the truth from someone","The company kept workers in the dark.","Silo"],
+["buy time","","delay to gain an advantage","The lawyer's questions were just buying time.","Elle"],
+["turn the tide","","reverse a losing situation","One battle turned the tide of the war.","House of the Dragon"],
+["head over heels","","completely in love","They're head over heels for each other.","Heartstopper Forever"],
+["tie the knot","","get married","They finally tied the knot in spring.","Heartstopper Forever"],
+["crack the case","","solve the mystery","Enola cracked the case before the police.","Enola Holmes 3"],
+["a fresh start","","a new beginning","The family wanted a fresh start out west.","Little House on the Prairie"],
+["let your hair down","","relax and enjoy freely","The weekend away let them let their hair down.","The Five Star Weekend"],
+["bury the hatchet","","end an old fight","It's time we buried the hatchet.","Beef"],
+["in over your head","","in a situation too difficult for you","The new trader was in over his head.","Industry"],
+["go the distance","","continue until the very end","Only a few can go the distance.","The Long Walk"],
+["the calm before the storm","","quiet time before trouble","The feast was the calm before the storm.","House of the Dragon"],
+["out of this world","","amazing, extraordinary","The visuals are out of this world.","Stuart Fails to Save the Universe"]
+],
+words:[
+["articulate","ar-TIK-yuh-layt","express clearly","She articulated her vision perfectly."],
+["assert","uh-SURT","state firmly","He asserted his innocence."],
+["clarify","KLAIR-ih-fy","make clearer","Let me clarify what I meant."],
+["contradict","kon-truh-DIKT","say the opposite","The data contradicts your claim."],
+["elaborate","ih-LAB-uh-rayt","add more detail","Could you elaborate on that point?"],
+["hint","HINT","suggest indirectly","She hinted that she might quit."],
+["object","ub-JEKT","express disagreement","I object to that description."],
+["paraphrase","PAIR-uh-frayz","say in other words","Paraphrase the quote, don't copy it."],
+["reassure","ree-uh-SHOOR","remove someone's worry","He reassured us everything was fine."],
+["summarize","SUM-uh-ryz","give the short version","Summarize the report in one page."],
+["accomplish","uh-KOM-plish","achieve successfully","We accomplished all our goals."],
+["allocate","AL-uh-kayt","give out for a purpose","Allocate more time to speaking practice."],
+["coordinate","koh-OR-dih-nayt","organize people together","She coordinated the whole event."],
+["implement","IM-plih-ment","put a plan into action","The policy was implemented in May."],
+["initiate","ih-NISH-ee-ayt","start something","He initiated the conversation."],
+["oversee","oh-ver-SEE","supervise","She oversees three departments."],
+["strive","STRYV","try very hard","We strive for perfection."],
+["undertake","un-der-TAYK","take on a task","He undertook a massive project."],
+["execute","EK-sih-kyoot","carry out a plan","The plan was flawlessly executed."],
+["devise","dih-VYZ","invent a method","They devised a clever solution."],
+["adapt","uh-DAPT","change to fit","You'll adapt to the new schedule."],
+["alter","AWL-ter","change partially","We altered the design slightly."],
+["convert","kun-VURT","change into another form","Convert the file to PDF."],
+["diminish","dih-MIN-ish","become smaller","His influence has diminished."],
+["enhance","en-HANS","improve quality","Music enhances the atmosphere."],
+["evolve","ih-VOLV","develop gradually","The company evolved into a giant."],
+["modify","MOD-ih-fy","make small changes","Modify the recipe to taste."],
+["restore","rih-STOR","bring back to original state","They restored the old building."],
+["transform","trans-FORM","change completely","The city transformed in a decade."],
+["revert","rih-VURT","go back to a previous state","He reverted to old habits."],
+["assume","uh-SOOM","believe without proof","I assumed you knew."],
+["conclude","kun-KLOOD","decide after reasoning","We concluded it was a mistake."],
+["contemplate","KON-tem-playt","think deeply about","She's contemplating a career change."],
+["deduce","dih-DOOS","work out logically","From the clues, he deduced the answer."],
+["envision","en-VIZH-un","imagine the future","I envision a bigger team next year."],
+["grasp","GRASP","fully understand","He quickly grasped the concept."],
+["ponder","PON-der","think carefully","She pondered the offer overnight."],
+["presume","prih-ZOOM","suppose (formal)","I presume you've met before?"],
+["reckon","REK-un","think, suppose (casual)","I reckon it'll rain."],
+["speculate","SPEK-yuh-layt","guess without facts","People speculated about the reasons."],
+["agenda","uh-JEN-duh","meeting plan; hidden goal","What's on the agenda today?"],
+["benchmark","BENCH-mark","standard to compare against","Their app set the benchmark."],
+["deadline","DED-lyn","latest finish time","The deadline is Friday noon."],
+["expertise","ek-sper-TEEZ","expert skill","We need legal expertise."],
+["leverage","LEV-er-ij","advantage you can use","Use your network as leverage."],
+["objective","ub-JEK-tiv","goal","Our main objective is growth."],
+["procedure","pruh-SEE-jer","official way of doing","Follow the safety procedure."],
+["revenue","REV-uh-noo","money coming in","Revenue doubled this year."],
+["stakeholder","STAYK-hohl-der","person with an interest","Consult all stakeholders first."],
+["workload","WURK-lohd","amount of work","My workload is unmanageable."],
+["ambiguity","am-bih-GYOO-ih-tee","unclearness","The contract is full of ambiguity."],
+["coherence","koh-HEER-ens","logical connection","The essay lacks coherence."],
+["discrepancy","dih-SKREP-un-see","difference that shouldn't exist","A discrepancy in the accounts."],
+["integrity","in-TEG-rih-tee","honesty, moral strength","A leader of great integrity."],
+["legacy","LEG-uh-see","what you leave behind","Her legacy lives on."],
+["paradox","PAIR-uh-doks","contradiction that's true","The paradox of choice."],
+["phenomenon","fih-NOM-ih-non","notable event or fact","A rare weather phenomenon."],
+["prospect","PROS-pekt","future possibility","The prospect of moving excites me."],
+["rationale","rash-uh-NAL","reasoning behind something","Explain the rationale for this rule."],
+["threshold","THRESH-hohld","point where something begins","The threshold of pain."],
+["advocate","AD-vuh-kit","public supporter","An advocate for free speech."],
+["counterpart","KOWN-ter-part","equivalent person elsewhere","He met his French counterpart."],
+["demographic","dem-uh-GRAF-ik","population group","The 18–25 demographic."],
+["mentor","MEN-tor","experienced guide","Find a mentor at work."],
+["peer","PEER","person of equal status","Respected by his peers."],
+["predecessor","PRED-ih-ses-er","person before you in a role","She inherited her predecessor's problems."],
+["successor","suk-SES-er","person after you","He named his successor."],
+["spectator","SPEK-tay-ter","person watching","Thousands of spectators cheered."],
+["bystander","BY-stan-der","person present but not involved","Innocent bystanders were affected."],
+["acquaintance","uh-KWAYN-tens","person you know slightly","He's an acquaintance, not a friend."],
+["obstacle","OB-stuh-kul","thing blocking progress","Fear is the biggest obstacle."],
+["bottleneck","BOT-ul-nek","point that slows everything","Approval is the bottleneck."],
+["loophole","LOOP-hohl","legal gap to exploit","A tax loophole."],
+["pitfall","PIT-fawl","hidden danger","The pitfalls of buying online."],
+["remedy","REM-ih-dee","solution, cure","There's no easy remedy."],
+["workaround","WURK-uh-rownd","temporary solution","We found a workaround for the bug."],
+["compromise","KOM-pruh-myz","middle-ground agreement","We reached a compromise."],
+["contingency","kun-TIN-jen-see","backup plan","A contingency plan."],
+["friction","FRIK-shun","tension between people","Friction between departments."],
+["stalemate","STAYL-mayt","situation nobody can win","Negotiations hit a stalemate."],
+["admirable","AD-mer-uh-bul","deserving respect","An admirable decision."],
+["commendable","kuh-MEN-duh-bul","deserving praise","Commendable honesty."],
+["exceptional","ek-SEP-shuh-nul","far above average","An exceptional student."],
+["flawless","FLAW-les","perfect","A flawless performance."],
+["immaculate","ih-MAK-yuh-lit","perfectly clean or neat","An immaculate kitchen."],
+["invaluable","in-VAL-yoo-uh-bul","extremely useful","Invaluable advice."],
+["remarkable","rih-MAR-kuh-bul","worth noticing","Remarkable progress."],
+["seamless","SEEM-les","smooth, without problems","A seamless transition."],
+["superb","soo-PURB","excellent","The food was superb."],
+["indispensable","in-dih-SPEN-suh-bul","impossible to do without","She's indispensable to the team."],
+["appalling","uh-PAW-ling","shockingly bad","Appalling conditions."],
+["bleak","BLEEK","without hope","A bleak outlook."],
+["dire","DYRE","extremely serious","In dire need of help."],
+["dismal","DIZ-mul","depressingly bad","A dismal performance."],
+["dreadful","DRED-ful","very unpleasant","Dreadful traffic."],
+["futile","FYOO-tul","pointless, useless","A futile attempt."],
+["grim","GRIM","worrying, unpleasant","The news was grim."],
+["inadequate","in-AD-ih-kwit","not good enough","Inadequate funding."],
+["mediocre","mee-dee-OH-ker","average, unimpressive","A mediocre movie."],
+["obsolete","ob-suh-LEET","no longer used","That technology is obsolete."],
+["abundant","uh-BUN-dunt","more than enough","Abundant natural resources."],
+["ample","AM-pul","plenty","Ample time to prepare."],
+["excessive","ek-SES-iv","too much","Excessive spending."],
+["marginal","MAR-jih-nul","very small","A marginal improvement."],
+["moderate","MOD-er-it","medium, not extreme","Moderate exercise."],
+["substantial","sub-STAN-shul","large, significant","A substantial raise."],
+["sufficient","suh-FISH-unt","enough","Sufficient evidence."],
+["sparse","SPARS","thinly spread","Sparse population."],
+["surplus","SUR-plus","extra, left over","A surplus of applications."],
+["utmost","UT-mohst","greatest possible","Of the utmost importance."],
+["assertive","uh-SUR-tiv","confidently direct","Be assertive in interviews."],
+["charismatic","kair-iz-MAT-ik","naturally charming","A charismatic speaker."],
+["conscientious","kon-shee-EN-shus","careful and dutiful","A conscientious worker."],
+["cynical","SIN-ih-kul","distrusting others' motives","Don't be so cynical."],
+["diligent","DIL-ih-jent","hardworking","A diligent student."],
+["eloquent","EL-uh-kwent","speaking beautifully","An eloquent defense."],
+["impulsive","im-PUL-siv","acting without thinking","An impulsive purchase."],
+["naive","ny-EEV","too trusting","A naive assumption."],
+["stubborn","STUB-ern","refusing to change","Too stubborn to apologize."],
+["witty","WIT-ee","cleverly funny","A witty reply."],
+["content","kun-TENT","peacefully satisfied","Content with a simple life."],
+["devastated","DEV-uh-stay-tid","extremely upset","Devastated by the news."],
+["ecstatic","ek-STAT-ik","extremely happy","Ecstatic about the win."],
+["envious","EN-vee-us","wanting what others have","Envious of her freedom."],
+["frustrated","FRUS-tray-tid","annoyed by being blocked","Frustrated with slow progress."],
+["indifferent","in-DIF-er-ent","not caring","Indifferent to criticism."],
+["overwhelmed","oh-ver-WELMD","unable to cope","Overwhelmed by emails."],
+["resentful","rih-ZENT-ful","bitter about unfairness","Resentful of his success."],
+["apprehensive","ap-rih-HEN-siv","anxious about the future","Apprehensive about the exam."],
+["relieved","rih-LEEVD","happy a worry is gone","Relieved to hear you're safe."],
+["cite","SYTE","mention as evidence","He cited three studies."],
+["constitute","KON-stih-toot","form, make up","Women constitute 60% of staff."],
+["derive","dih-RYV","get from a source","Derived from Latin."],
+["denote","dih-NOHT","be a sign of","Red denotes danger."],
+["entail","en-TAYL","involve necessarily","The job entails travel."],
+["exemplify","eg-ZEM-plih-fy","be a perfect example","She exemplifies dedication."],
+["presuppose","pree-suh-POHZ","require as a condition","Success presupposes effort."],
+["underpin","un-der-PIN","support from below","Trust underpins every team."],
+["attribute to","uh-TRIB-yoot","say X caused it","He attributes his success to luck."],
+["culminate in","KUL-mih-nayt","reach a final point","Years of work culminated in a prize."],
+["cram","KRAM","study intensively last-minute","Cramming for the test."],
+["dodge","DOJ","avoid skillfully","He dodged the question."],
+["fumble","FUM-bul","handle clumsily","She fumbled for her keys."],
+["linger","LING-ger","stay longer than needed","The smell lingered for days."],
+["mumble","MUM-bul","speak unclearly","Stop mumbling and speak up."],
+["skim","SKIM","read quickly for the main idea","I skimmed the article."],
+["stumble upon","STUM-bul","find by accident","I stumbled upon a great café."],
+["tackle","TAK-ul","deal with a hard problem","Let's tackle the budget first."],
+["juggle","JUG-ul","manage several things at once","Juggling work and study."],
+["procrastinate","proh-KRAS-tih-nayt","delay tasks","Stop procrastinating and start."],
+["allegedly","uh-LEJ-id-lee","said but not proven","He allegedly stole the funds."],
+["deliberately","dih-LIB-er-it-lee","on purpose","She deliberately arrived late."],
+["drastically","DRAS-tik-lee","extremely, suddenly","Prices dropped drastically."],
+["explicitly","ek-SPLIS-it-lee","clearly and directly","I explicitly said no."],
+["implicitly","im-PLIS-it-lee","indirectly","He implicitly agreed by staying silent."],
+["presumably","prih-ZOO-muh-blee","probably, one assumes","Presumably, they got the message."],
+["seemingly","SEE-ming-lee","appearing to be","A seemingly simple task."],
+["thoroughly","THUR-oh-lee","completely","Thoroughly enjoyed it."],
+["virtually","VUR-choo-uh-lee","almost entirely","Virtually impossible."],
+["admittedly","ad-MIT-id-lee","accepting a fact reluctantly","Admittedly, I was wrong."],
+["aftermath","AF-ter-math","period after a disaster","The aftermath of the storm."],
+["circumstance","SUR-kum-stans","condition affecting events","Under no circumstances."],
+["dispute","dih-SPYOOT","disagreement","A legal dispute."],
+["encounter","en-KOWN-ter","unexpected meeting","A chance encounter."],
+["incident","IN-sih-dent","event, often bad","A security incident."],
+["milestone","MYL-stohn","important stage","A major milestone for us."],
+["ordeal","or-DEEL","difficult painful experience","The interview was an ordeal."],
+["outburst","OWT-burst","sudden explosion of emotion","An angry outburst."],
+["turning point","TUR-ning poynt","moment everything changes","The turning point of the match."],
+["turmoil","TUR-moyl","state of confusion","Political turmoil."],
+["bargain","BAR-gin","great deal","At that price, it's a bargain."],
+["debt","DET","money owed (silent b!)","Paying off my debt."],
+["expenditure","ek-SPEN-dih-cher","money spent (formal)","Public expenditure on health."],
+["frugal","FROO-gul","careful with money","A frugal lifestyle."],
+["inflation","in-FLAY-shun","rising prices","Inflation hit 5%."],
+["installment","in-STAWL-ment","part-payment","Pay in monthly installments."],
+["lucrative","LOO-kruh-tiv","producing much money","A lucrative contract."],
+["overhead","OH-ver-hed","fixed business costs","Cut overhead by going remote."],
+["subsidize","SUB-sih-dyz","support with money","The state subsidizes public transport."],
+["windfall","WIND-fawl","unexpected money","The bonus was a nice windfall."],
+["beforehand","bih-FOR-hand","earlier, in advance","Let me know beforehand."],
+["simultaneously","sy-mul-TAY-nee-us-lee","at the same time","Broadcast simultaneously worldwide."],
+["subsequently","SUB-sih-kwent-lee","after that","He subsequently resigned."],
+["momentarily","moh-men-TAIR-ih-lee","for a moment","I momentarily forgot her name."],
+["sporadically","spuh-RAD-ik-lee","irregularly","It rains sporadically here."],
+["perpetually","per-PECH-oo-uh-lee","constantly","Perpetually late."],
+["imminently","IM-ih-nent-lee","very soon","Arriving imminently."],
+["retrospectively","ret-ruh-SPEK-tiv-lee","looking back","Retrospectively, it was a mistake."],
+["indefinitely","in-DEF-ih-nit-lee","with no end date","Postponed indefinitely."],
+["promptly","PROMPT-lee","quickly, on time","She replied promptly."],
+["whereby","wair-BY","by which","A system whereby users vote."],
+["hitherto","hith-er-TOO","until now (formal)","A hitherto unknown artist."],
+["henceforth","hens-FORTH","from now on (formal)","Henceforth, meetings start at 9."],
+["nonetheless","nun-thuh-LES","despite that","Risky; nonetheless, worth trying."],
+["insofar as","in-soh-FAR az","to the degree that","True insofar as we can verify it."],
+["notwithstanding","not-with-STAN-ding","despite","Notwithstanding the delay, we succeeded."],
+["per se","per SAY","by itself","Money isn't the problem per se."],
+["vice versa","VY-suh VUR-suh","the other way around","I help him and vice versa."],
+["de facto","dee FAK-toh","in reality","The de facto leader."],
+["status quo","STAY-tus KWOH","the current situation","He wants to keep the status quo."]
+],
+preps:[
+["depend on","dih-PEND on","decided by (never 'of')","It depends on the price."],
+["listen to","LIS-un too","hear with attention","Listen to me carefully."],
+["wait for","WAYT for","stay until something happens","I'm waiting for the bus."],
+["look at","LOOK at","direct your eyes to","Look at this photo."],
+["look for","LOOK for","search","I'm looking for my keys."],
+["arrive in","uh-RYV in","reach a city or country","We arrived in Paris."],
+["arrive at","uh-RYV at","reach a place (never 'to')","We arrived at the airport."],
+["belong to","bih-LONG too","be owned by","This bag belongs to me."],
+["agree with","uh-GREE with","share a person's opinion","I agree with you."],
+["apologize for","uh-POL-uh-jyz for","say sorry about","He apologized for being late."],
+["ask for","ASK for","request","She asked for help."],
+["pay for","PAY for","give money for","I'll pay for dinner."],
+["think about","THINK uh-bowt","consider","I'm thinking about moving."],
+["dream of","DREEM ov","imagine, wish for","I dream of traveling the world."],
+["complain about","kum-PLAYN uh-bowt","express unhappiness","They complained about the noise."],
+["succeed in","suk-SEED in","achieve","She succeeded in passing."],
+["believe in","bih-LEEV in","have faith in","I believe in you."],
+["worry about","WUR-ee uh-bowt","feel anxious over","Don't worry about it."],
+["laugh at","LAF at","find funny","Everyone laughed at the joke."],
+["spend on","SPEND on","use money for","I spent ₹500 on books."],
+["good at","GOOD at","skilled in (never 'in')","She's good at math."],
+["bad at","BAD at","unskilled in","I'm bad at singing."],
+["interested in","IN-truh-stid in","curious about","I'm interested in history."],
+["afraid of","uh-FRAYD ov","scared of","He's afraid of spiders."],
+["proud of","PROWD ov","feeling pride about","I'm proud of you."],
+["tired of","TY-erd ov","bored or fed up with","I'm tired of waiting."],
+["married to","MAIR-eed too","in marriage with (never 'with')","She's married to a doctor."],
+["angry with","ANG-gree with","upset at a person","Don't be angry with me."],
+["angry about","ANG-gree uh-bowt","upset at a thing","He's angry about the delay."],
+["famous for","FAY-mus for","known because of","Italy is famous for pizza."],
+["responsible for","rih-SPON-sih-bul for","in charge of","Who's responsible for this?"],
+["similar to","SIM-ih-lar too","like","Your bag is similar to mine."],
+["different from","DIF-er-ent frum","not like","This is different from that."],
+["full of","FOOL ov","containing a lot","The room was full of people."],
+["ready for","RED-ee for","prepared","Are you ready for the test?"],
+["in the morning","in thuh MOR-ning","before noon","I run in the morning."],
+["at night","at NYTE","during night (exception!)","He works at night."],
+["on Monday","on MUN-day","on days and dates","See you on Monday."],
+["in July","in joo-LY","in months, years, seasons","We met in July."],
+["at 5 PM","at","at clock times","The call is at 5 PM."],
+["at work","at WURK","at your workplace","She's at work now."],
+["in bed","in BED","lying in bed","He's still in bed."],
+["on the bus","on thuh BUS","on public transport","I saw her on the bus."],
+["in a taxi","in uh TAK-see","in a car or taxi","We talked in the taxi."],
+["by train","by TRAYN","using transport (general)","I travel by train."],
+["on foot","on FOOT","walking","We went on foot."],
+["on the wall","on thuh WAWL","on a surface","The clock is on the wall."],
+["in the box","in thuh BOKS","inside an enclosed space","The gift is in the box."],
+["at the door","at thuh DOR","at a specific point","Someone's at the door."],
+["in Tokyo","in TOH-kee-oh","in cities and countries","She lives in Tokyo."],
+["in time","in TYME","before the deadline","We arrived in time for the show."],
+["on time","on TYME","exactly punctual","The train left on time."],
+["made of","MAYD ov","material still visible","A table made of wood."],
+["made from","MAYD frum","material transformed","Wine is made from grapes."],
+["compare to","kum-PAIR too","highlight similarity","He compared her voice to music."],
+["compare with","kum-PAIR with","analyze differences","Compare this phone with that one."],
+["concerned about","kun-SURND uh-bowt","worried about","I'm concerned about his health."],
+["concerned with","kun-SURND with","involved in, about","The report is concerned with taxes."],
+["anxious about","ANK-shus uh-bowt","worried about","Anxious about the results."],
+["anxious to","ANK-shus too","eager to","Anxious to start the new job."],
+["at the end","at thee END","final point of something","At the end of the movie."],
+["in the end","in thee END","finally, after everything","In the end, we chose Goa."],
+["on the way","on thuh WAY","during a journey","I'll buy milk on the way."],
+["in the way","in thuh WAY","blocking","Your car is in the way."],
+["agree to","uh-GREE too","accept a proposal","They agreed to our terms."],
+["agree on","uh-GREE on","reach a shared decision","We agreed on a date."],
+["on behalf of","on bih-HAF ov","representing","I'm speaking on behalf of the team."],
+["at the expense of","at thee ek-SPENS ov","by sacrificing","He succeeded at the expense of his health."],
+["in terms of","in TURMZ ov","regarding","In terms of cost, it's the best."],
+["on the verge of","on thuh VURJ ov","about to","She was on the verge of quitting."],
+["in light of","in LYTE ov","considering","In light of recent events, we changed plans."],
+["at odds with","at ODZ with","in conflict with","His actions are at odds with his words."],
+["under no circumstances","UN-der noh SUR-kum-stan-siz","never, absolutely not","Under no circumstances should you sign."],
+["to some extent","too sum ek-STENT","partly","I agree, to some extent."],
+["in accordance with","in uh-KOR-dens with","following (formal)","In accordance with the rules."],
+["by virtue of","by VUR-choo ov","because of","He got the job by virtue of experience."],
+["account for","uh-KOWNT for","explain; make up","Exports account for 40% of GDP."],
+["answer for","AN-ser for","take responsibility for","You'll answer for this mistake."],
+["provide with","pruh-VYD with","supply","They provided refugees with food."],
+["provide for","pruh-VYD for","support financially","He provides for his family."],
+["result in","rih-ZULT in","cause","Speeding results in accidents."],
+["result from","rih-ZULT frum","be caused by","The accident resulted from icy roads."],
+["consist of","kun-SIST ov","be made up of","The team consists of five people."],
+["charge with","CHARJ with","accuse of","Charged with fraud."],
+["charge for","CHARJ for","bill for","They charged ₹50 for delivery."],
+["attend to","uh-TEND too","deal with","I have urgent matters to attend to."],
+["insist on","in-SIST on","demand firmly","She insisted on paying."],
+["object to","ub-JEKT too","oppose","I object to that suggestion."],
+["approve of","uh-PROOV ov","think something is good","Her parents approve of him."],
+["capable of","KAY-puh-bul ov","able to do","She's capable of much more."],
+["accustomed to","uh-KUS-tumd too","used to","Accustomed to hard work."],
+["prohibited from","proh-HIB-ih-tid frum","banned from","Prohibited from smoking here."],
+["deprived of","dih-PRYVD ov","having something taken away","Deprived of sleep."],
+["accused of","uh-KYOOZD ov","blamed for","Accused of cheating."],
+["committed to","kuh-MIT-id too","dedicated to","Committed to quality."],
+["associated with","uh-SOH-shee-ay-tid with","connected to","Risks associated with smoking."],
+["equipped with","ih-KWIPT with","having as equipment","Equipped with airbags."],
+["envious of","EN-vee-us ov","jealous of","Envious of her promotion."],
+["notorious for","noh-TOR-ee-us for","famous for something bad","Notorious for traffic jams."],
+["oblivious to","uh-BLIV-ee-us too","unaware of","Oblivious to the danger."]
+],
+idioms:[
+["a piece of cake","","very easy","The exam was a piece of cake."],
+["hit the sack","","go to bed","I'm exhausted — I'm gonna hit the sack."],
+["break the ice","","start conversation in an awkward moment","He told a joke to break the ice."],
+["get the hang of it","","learn how to do something","You'll get the hang of driving soon."],
+["call it a day","","stop working for now","It's 7 PM — let's call it a day."],
+["on the same page","","in agreement","Let's meet so we're all on the same page."],
+["cost an arm and a leg","","be very expensive","That phone costs an arm and a leg."],
+["once in a blue moon","","very rarely","I eat fast food once in a blue moon."],
+["speak of the devil","","the person we discussed just appeared","Speak of the devil — we were just talking about you!"],
+["the last straw","","the final problem before giving up","The bus was late again — that was the last straw."],
+["under the weather","","slightly sick","I'm feeling a bit under the weather."],
+["over the moon","","very happy","She was over the moon about the job."],
+["hit the nail on the head","","describe exactly right","You hit the nail on the head with that answer."],
+["let the cat out of the bag","","reveal a secret","He let the cat out of the bag about the party."],
+["beat around the bush","","avoid the main point","Stop beating around the bush and tell me."],
+["the ball is in your court","","it's your decision now","I've made my offer — the ball is in your court."],
+["bite off more than you can chew","","take on too much","Three jobs? You're biting off more than you can chew."],
+["cut corners","","do something cheaply or badly","They cut corners on safety."],
+["get out of hand","","become uncontrolled","The party got out of hand."],
+["give someone the benefit of the doubt","","trust despite uncertainty","Give her the benefit of the doubt — maybe she was stuck in traffic."],
+["go the extra mile","","make extra effort","She always goes the extra mile for clients."],
+["hang in there","","don't give up","Hang in there — results come slowly."],
+["in hot water","","in trouble","He's in hot water with his boss."],
+["it's not rocket science","","it's not difficult","Just follow the steps — it's not rocket science."],
+["kill two birds with one stone","","solve two things at once","Cycling to work kills two birds with one stone."],
+["miss the boat","","miss an opportunity","I missed the boat on those cheap tickets."],
+["no pain, no gain","","effort is needed for results","Training is hard, but no pain, no gain."],
+["on the fence","","undecided","I'm still on the fence about the new phone."],
+["out of the blue","","completely unexpectedly","She called me out of the blue after 5 years."],
+["pull yourself together","","calm down and act normally","Take a breath and pull yourself together."],
+["a blessing in disguise","","something bad that becomes good","Losing that job was a blessing in disguise."],
+["burn the midnight oil","","work late into the night","We burned the midnight oil before the launch."],
+["by the skin of your teeth","","only just barely","He passed the exam by the skin of his teeth."],
+["get cold feet","","become nervous before a big step","She got cold feet before the wedding."],
+["give it a shot","","try it","I've never danced, but I'll give it a shot."],
+["hit the ground running","","start something at full speed","She hit the ground running in her new role."],
+["in the same boat","","in the same difficult situation","We're all in the same boat with these prices."],
+["jump on the bandwagon","","follow a popular trend","Everyone jumped on the AI bandwagon."],
+["keep an eye on","","watch carefully","Keep an eye on my bag, please."],
+["know the ropes","","know how things work","After a month, you'll know the ropes."],
+["make ends meet","","manage with limited money","Hard to make ends meet in this city."],
+["off the top of my head","","without checking","Off the top of my head, I'd say fifty."],
+["play it by ear","","decide as things happen","No fixed plan — let's play it by ear."],
+["read between the lines","","find the hidden meaning","Read between the lines — she's unhappy."],
+["see eye to eye","","agree","We don't see eye to eye on politics."],
+["sit tight","","wait patiently","Sit tight — the doctor will call you."],
+["sleep on it","","decide tomorrow","Don't answer now — sleep on it."],
+["step up your game","","improve your performance","If you want the promotion, step up your game."],
+["the elephant in the room","","obvious problem nobody mentions","Let's address the elephant in the room: the budget."],
+["through thick and thin","","in good times and bad","She stood by me through thick and thin."],
+["throw in the towel","","give up","Don't throw in the towel after one failure."],
+["time flies","","time passes quickly","Time flies when you're having fun."],
+["under wraps","","kept secret","The project is still under wraps."],
+["up in the air","","undecided, uncertain","Our travel plans are up in the air."],
+["water under the bridge","","past problems now forgiven","We argued once, but that's water under the bridge."],
+["word of mouth","","spread by people talking","The café grew through word of mouth."],
+["your guess is as good as mine","","I don't know either","When will it launch? Your guess is as good as mine."],
+["back to the drawing board","","start again from zero","The plan failed — back to the drawing board."],
+["barking up the wrong tree","","blaming the wrong thing","If you think I did it, you're barking up the wrong tree."],
+["the best of both worlds","","advantages of two options","Working from home gives me the best of both worlds."]
+]
+};
+
+/* ===== MONTHLY TRENDING PACK =====
+   Update every month: host a JSON file for free on GitHub Pages, e.g.
+   https://yourname.github.io/tenaday/trending.json
+   Format: {"month":"August 2026","items":[["term","pron","meaning","example","Show Name"], ...]}
+   Set CONTENT_URL below. The app fetches it on open; offline it uses the built-in pack. */
+const CONTENT_URL = "";
+let TRENDING_MONTH = "July 2026";
+
+const TRACKS = [
+  {key:"trending", label:"\ud83d\udd25 Trending", color:"#B67CF6", target:60},
+  {key:"words", label:"Words", color:"var(--words)", target:200},
+  {key:"preps", label:"Prepositions", color:"var(--preps)", target:200},
+  {key:"idioms", label:"Idioms", color:"var(--idioms)", target:200}
+];
+let track = "trending", page = 0;
+let learnt = loadProgress();
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem("tenaday-progress");
+    if(raw){ const p = JSON.parse(raw); if(!p.trending) p.trending = []; return p; }
+  }catch(e){}
+  return {trending:[], words:[], preps:[], idioms:[]};
+}
+function saveProgress(){
+  try{ localStorage.setItem("tenaday-progress", JSON.stringify(learnt)); }catch(e){}
+}
+
+function speak(text){
+  try{
+    if(!("speechSynthesis" in window)) return note("🔊 Audio works when opened in Chrome or in the app.");
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  }catch(e){ note("🔊 Audio works when opened in Chrome or in the app."); }
+}
+function note(msg){
+  const n = document.getElementById("tts-note");
+  n.textContent = msg;
+  setTimeout(()=>{ n.textContent=""; }, 4000);
+}
+
+function setTrack(k){ track = k; page = 0; draw(); }
+function setPage(p){ page = p; draw(); window.scrollTo({top:0,behavior:"smooth"}); }
+function toggleLearnt(){
+  const arr = learnt[track];
+  const i = arr.indexOf(page);
+  if(i === -1){
+    arr.push(page);
+    saveProgress();
+    const total = Math.ceil(DATA[track].length/10);
+    if(page < total-1){ page++; }
+  } else {
+    arr.splice(i,1);
+    saveProgress();
+  }
+  draw();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function draw(){
+  const t = TRACKS.find(x=>x.key===track);
+  document.documentElement.style.setProperty("--tc", t.color);
+  document.getElementById("h-accent").style.color = t.color;
+
+  const tr = document.getElementById("tracks");
+  tr.innerHTML = "";
+  TRACKS.forEach(x=>{
+    const b = document.createElement("button");
+    b.textContent = x.label;
+    b.style.setProperty("--tc", x.color);
+    if(x.key===track) b.classList.add("on");
+    b.onclick = ()=>setTrack(x.key);
+    tr.appendChild(b);
+  });
+
+  const items = DATA[track];
+  const totalPages = Math.ceil(items.length/10);
+  const done = learnt[track].length;
+  document.getElementById("track-progress").textContent =
+    track==="trending"
+    ? `${TRENDING_MONTH} pack · from this month's top shows · page ${page+1} of ${totalPages}`
+    : `${done*10} of ${t.target} learnt · Level 1 · page ${page+1} of ${totalPages}` +
+      (items.length < t.target ? ` · more pages coming soon` : ``);
+
+  const ps = document.getElementById("pages");
+  ps.innerHTML = "";
+  for(let i=0;i<totalPages;i++){
+    const b = document.createElement("button");
+    b.className = "pg" + (i===page?" on":"") + (learnt[track].includes(i)?" done":"");
+    b.textContent = i+1;
+    b.onclick = ()=>setPage(i);
+    ps.appendChild(b);
+  }
+
+  const slice = items.slice(page*10, page*10+10);
+  const sheet = document.getElementById("sheet");
+  const TREND_LABELS = ["Trending Words · Top 10","Trending Words · Next 10","Trending Prepositions · Top 10","Trending Prepositions · Next 10","Trending Idioms · Top 10","Trending Idioms · Next 10"];
+  const headLabel = track==="trending" ? (TREND_LABELS[page] || "Trending") : `${t.label} · Page ${page+1}`;
+  sheet.innerHTML = `<div class="sheet-head"><b>${headLabel}</b><small>tap 🔊 to hear</small></div><div class="sheet-body">` +
+    slice.map((it,idx)=>`
+      <div class="item">
+        <span class="no">${page*10+idx+1}</span>
+        <div class="body">
+          <span class="term">${it[0]}</span>${it[1]?`<span class="pron">/${it[1]}/</span>`:""}
+          <div class="mean">${it[2]}</div>
+          <div class="ex">${it[3]}</div>
+          ${it[4]?`<div class="src">as heard in <b>${it[4]}</b></div>`:""}
+        </div>
+        <button class="hear" onclick="speak(${JSON.stringify(it[0]+". "+it[3]).replace(/"/g,"&quot;")})">🔊</button>
+      </div>`).join("") + `</div>`;
+
+  const btn = document.getElementById("learnbtn");
+  if(learnt[track].includes(page)){
+    btn.textContent = "✓ Learnt — tap to unmark";
+    btn.classList.add("donebtn");
+  } else {
+    btn.textContent = "✓ I've learnt this page";
+    btn.classList.remove("donebtn");
+  }
+}
+draw();
+
+/* fetch this month's pack if a content URL is configured */
+(async function(){
+  if(!CONTENT_URL) return;
+  try{
+    const r = await fetch(CONTENT_URL, {cache:"no-store"});
+    const j = await r.json();
+    if(j && Array.isArray(j.items) && j.items.length){
+      DATA.trending = j.items;
+      if(j.month) TRENDING_MONTH = j.month;
+      if(track==="trending"){ page = 0; draw(); }
+    }
+  }catch(e){ /* offline: keep built-in pack */ }
+})();
+</script>
+</body>
+</html>
